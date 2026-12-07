@@ -1,54 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <header>
-        <h1> Mijn platenkast</h1>
-        <?php echo "Today is " . date("d-m-Y") ?>
-    </header>
+<?php
+
+
+    $albums = include "data/albums.php";
+
+    function formatDuration(int $duration) {
+        $minutes = intdiv($duration, 60);
+        $seconds = $duration % 60;
+        return sprintf("%d:%02d", $minutes, $seconds);
+    }
+
+    $search = $_GET["search"] ?? "";
+
+    if (!empty($search)) {
+        $new_album = [];
+        foreach ($albums as $album) {
+
+            if (str_contains(strtolower($album->getTitle()), strtolower($search)) || (str_contains(strtolower($album->getArtist()), strtolower($search)))) {
+                $new_album[] = $album;
+            }
+        }
+        $albums = $new_album;
+    } 
+
+
+    $filter = $_GET["filter"] ?? "";
+    if ($filter === "year" || $filter === "artist") {
+        usort($albums, function ($a, $b) use ($filter) {
+            return $a->toArray()[$filter] <=> $b->toArray()[$filter];
+        });
+    }
+
+
+?>
+
+
+    <?php include "includes/header.php"; ?>
 
     <section>
-        <?php 
-        $albums = [["albumtitel" => "abbey road", "artiest" => "the beatles", "jaar" => 1969, "speelduur" => 2832],
-                ["albumtitel" => "rumours", "artiest" => "fleetwood mac", "jaar" => 1977, "speelduur" => 2390],
-                ["albumtitel" => "thriller", "artiest" => "michael jackson", "jaar" => 1982, "speelduur" => 2539]]
-        ?>
+
+        <form method="GET">
+            <input type="text" name="search" value="<?php echo htmlspecialchars($search) ?>">
+            <input type="submit" value="Search">
+
+            <select name="filter">
+                <option disabled selected value=""> Choose a filter </option>
+                <option value="year" <?php if (($filter ?? "") == "year") echo "selected"; ?>> Year </option>
+                <option value="artist" <?php if (($filter ?? "") == "artist") echo "selected"; ?>> Artist </option>
+            </select>
+        </form>
 
         <table>
             <tr>
-                <th>albumtitel</th>
-                <th>artiest</th>
-                <th>jaar</th>
-                <th>speelduur</th>
+                <th>title</th>
+                <th>artist</th>
+                <th>year</th>
+                <th>duration</th>
             </tr>
 
             <?php
-                function convertSpeelduur($speelduur) {
-                    $minuten = $speelduur / 60 ;
-                }
-
-            
-            
-            ?>
-
-            <?php 
                 foreach ($albums as $album) { ?>
                     <tr>
-                        <td><?php echo $album["albumtitel"] ?></td>
-                        <td><?php echo $album["artiest"] ?></td>
-                        <td><?php echo $album["jaar"] ?></td>
-                        <td><?php echo $album["speelduur"] ?></td>
+                        <td><?php echo $album->getTitle(); ?></td>
+                        <td><?php echo $album->getArtist(); ?></td>
+                        <td><?php echo $album->getYear(); ?></td>
+                        <td><?php echo formatDuration($album->getDuration()); ?></td>
                     </tr>
                 <?php } ?>
 
-
-
-        
         </table>
     </section>
-</body>
-</html>
+
+    
+    <?php include "includes/footer.php"; ?>

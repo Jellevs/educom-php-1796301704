@@ -1,0 +1,20 @@
+.body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+}
+
+footer {
+    margin-top: auto;
+}
+
+
+.dark {
+    background-color: #121212;
+    color: #eeeeee;
+}
+
+.dark a {
+    color: #8ab4f8;
+}
